@@ -25,12 +25,17 @@ pre#list{background:#0a0817;border:1px solid rgba(255,255,255,.1);border-radius:
 .actions{margin:16px 0;display:none;gap:10px;flex-wrap:wrap}
 footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;margin-top:50px}
 a{color:var(--ac3)}
+nav a,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){.wrap{padding:0 16px}.inputbar,.actions{flex-direction:column}.inputbar input{min-width:0;font-size:16px}nav{padding:10px;gap:5px}nav a{padding:6px 10px}.btn{width:100%;margin-inline:0}pre,td{overflow-wrap:anywhere}h1{font-size:30px}}
+nav a{white-space:nowrap;flex:none}
+.inputbar{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.inputbar input{min-width:0;width:100%}#list{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:640px){.inputbar{grid-template-columns:minmax(0,1fr)}.inputbar .btn,.actions>*{min-width:0;max-width:100%}.inputbar input{font-size:16px}}
 </style>
 </head>
 <body>
 <nav>
-  <a href="../">← 返回主页</a>
-  <a href="../skill/">Agent 接入 /skill</a>
+  <a href="../">返回首页</a>
+  <a href="../skill/">AI 记忆</a>
   <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a>
 </nav>
 <div class="wrap">
@@ -50,27 +55,22 @@ a{color:var(--ac3)}
   <pre id="list"></pre>
 </div>
 <footer>歌品 music-taste · <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a> · 仅供个人歌单整理使用</footer>
+<script src="../playlist.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-function extractId(s) {
-  s = (s || '').trim();
-  const m = s.match(/(?:[?&]id=|playlist\/|disstid=)(\d{5,})/);
-  if (m) return m[1];
-  if (/^\d{5,}$/.test(s)) return s;
-  return null;
-}
 let SONGS = [], PID = '';
 async function go() {
   $('err').style.display = 'none';
   const id = extractId($('input').value);
   if (!id) { $('err').textContent = '没识别出歌单 ID，请粘贴 QQ 音乐歌单分享链接'; $('err').style.display = 'block'; return; }
+  if (document.querySelector('.inputbar button').disabled) return;
+  document.querySelector('.inputbar button').disabled = true;
+  $('actions').style.display = $('list').style.display = 'none';
   PID = id;
   $('status').style.display = 'block';
   $('status').textContent = '正在解析…';
   try {
-    const r = await fetch(`https://vercel-meting-api.musifei.org/api?server=tencent&type=playlist&id=${id}`);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const arr = await r.json();
+    const arr = await fetchPlaylist(id, () => $('status').textContent = '连接中断，正在重试…');
     if (!Array.isArray(arr) || !arr.length) throw new Error('歌单为空或不存在（私密歌单请先设为公开）');
     SONGS = arr.map(t => ({ title: t.title, artist: t.author }));
     const header = `# 歌单 ${PID} · 共 ${SONGS.length} 首\n# 由 music-taste 生成于 ${new Date().toLocaleString('zh-CN')}\n# ${location.origin}${location.pathname.replace(/download\/?$/, '')}\n\n`;
@@ -82,15 +82,20 @@ async function go() {
     $('status').style.display = 'none';
     $('err').textContent = '解析失败：' + e.message;
     $('err').style.display = 'block';
-  }
+  } finally { document.querySelector('.inputbar button').disabled = false; }
 }
 function downloadTxt() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([$('list').textContent], { type: 'text/plain;charset=utf-8' }));
   a.download = `歌单_${PID}.txt`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-function copyAll() { navigator.clipboard.writeText($('list').textContent).then(() => alert('已复制全文')); }
+async function copyAll() {
+  const text = $('list').textContent;
+  try { await navigator.clipboard.writeText(text); alert('已复制全文'); }
+  catch { window.prompt('请选中并复制歌单', text); }
+}
 $('input').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
 // 从主页跳转时自动解析：/download/#id=xxx
 (function autoRun() {
