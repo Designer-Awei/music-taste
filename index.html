@@ -494,9 +494,9 @@ function renderAll(dateStr) {
   $('pTraits').innerHTML = p.traits.map(t => `<span class="trait">${t}</span>`).join('');
   $('pEvidence').innerHTML = `📊 证据：${OUT[0].match(/歌单共收录.*?。/)?.[0] || ''}${p.flavor}`;
   $('outbox').textContent = OUT[0];
+  ['secPersona', 'secOut', 'secStats', 'secCharts', 'secExport'].forEach(x => $(x).style.display = 'block');
   renderStats(a);
   renderCharts(a);
-  ['secPersona', 'secOut', 'secStats', 'secCharts', 'secExport'].forEach(x => $(x).style.display = 'block');
   $('dlLink').href = 'download/#id=' + PID;
 }
 async function start() {
