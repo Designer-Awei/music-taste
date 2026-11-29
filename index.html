@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>歌品 · QQ音乐歌单人格分析</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
 <meta name="description" content="粘贴QQ音乐歌单分享链接，一键解析你的音乐人格：可视化图表 + 歌品人格卡 + Agent记忆件">
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -116,9 +118,9 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
     <div class="h2">把歌品带走</div>
     <div class="sub">发给朋友、写进个人简介、喂给你的 AI 助手——同一份数据，三种用法。其中「Agent 记忆块」可直接粘贴进 Hermes / Codex / DSH 的记忆系统。</div>
     <div class="tabs">
-      <div class="tab on" onclick="switchTab(0,this)">📄 叙事档案</div>
-      <div class="tab" onclick="switchTab(1,this)">🤖 Agent 记忆块</div>
-      <div class="tab" onclick="switchTab(2,this)">🧩 提示词模板</div>
+      <div class="tab on" onclick="switchTab(0,this)">📄 画像叙事</div>
+      <div class="tab" onclick="switchTab(1,this)">🤖 AI 助手记忆</div>
+      <div class="tab" onclick="switchTab(2,this)">🧩 创作模板</div>
     </div>
     <div class="outbox" id="outbox"></div>
     <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
@@ -147,7 +149,7 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
   <!-- 导出 -->
   <section class="section" id="secExport" style="display:none">
     <div class="h2">带走完整歌单</div>
-    <div class="sub">数据完全来自你的浏览器本地解析，放心导出</div>
+    <div class="sub">解析全程在你的浏览器里完成，数据不经过任何服务器</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn small" onclick="exportCsv()">CSV</button>
       <button class="btn small" onclick="exportJson()">JSON</button>
