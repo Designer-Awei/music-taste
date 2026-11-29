@@ -224,6 +224,7 @@ const ERA_DICT = {
   'Beyond':1988,'陈百强':1985,'谭咏麟':1985,'张国荣':1985,'邓丽君':1980,'费玉清':1980,'蔡琴':1985
 };
 function cleanTitle(t) { return t.replace(/[（(].*?[)）]/g, '').replace(/\s+/g, ' ').trim(); }
+const decLabel = d => d === '未知' ? '未知' : d.slice(2, 4) + '年代';
 
 async function enrichYears(songs) {
   const cache = JSON.parse(localStorage.getItem('mt_year_cache') || '{}');
@@ -351,7 +352,7 @@ function buildOutputs(a, p, pid, dateStr) {
   const top3 = a.artists.slice(0, 3).map(x => `${x[0]} ${x[1]}首`).join('、');
   const decLine = ['2000s','2010s','2020s','1990s','1980s']
     .filter(d => a.decadeCount[d] > 0)
-    .map(d => `${d.replace('s','0年代')}歌曲 ${a.decadeCount[d]} 首（占已识别的 ${(a.decadeCount[d]/Math.max(a.yearKnown,1)*100).toFixed(0)}%）`)
+    .map(d => `${decLabel(d)}歌曲 ${a.decadeCount[d]} 首（占已识别的 ${(a.decadeCount[d]/Math.max(a.yearKnown,1)*100).toFixed(0)}%）`)
     .join('，');
   const narrative =
 `你的歌品类型为【${p.name}】（${p.code}）。歌单共收录 ${a.N} 首歌，其中中文歌 ${a.langCount['中文']} 首（占 ${(a.cnPct*100).toFixed(1)}%）、英文歌 ${a.langCount['英文']} 首、日韩及其他外语歌 ${a.langCount['日文']+a.langCount['韩文']+a.langCount['其他']} 首；${decLine || '年代分布暂未识别'}。全单涉及 ${a.artists.length} 位歌手，${topArtist} 居首，前三名为 ${top3}，头部集中度（Top5 占比）约 ${(a.top5Share*100).toFixed(0)}%。${p.flavor}可以看出你是一个${p.code[3]==='S'?'心思细腻、情绪明亮':'心思细腻、共情深沉'}的人，${p.code[0]==='D'?'对认定的喜好有很强的忠诚度':'对世界保持着开放的好奇'}，音乐对你而言不只是背景音，而是整理情绪、保存记忆的私人空间。（数据来源：QQ音乐公开歌单 ${pid}，生成于 ${dateStr}）`;
@@ -361,7 +362,7 @@ function buildOutputs(a, p, pid, dateStr) {
 - 歌品类型：${p.name}（${p.code}，4轴：${p.code[0]==='D'?'深耕':'广度'}/${p.code[1]==='C'?'华语':'世界'}/${p.code[2]==='N'?'怀旧':'潮流'}/${p.code[3]==='S'?'甜系':'苦系'}）
 - 歌单规模：${a.N} 首 / ${a.artists.length} 位歌手；Top1：${topArtist}；Top5 歌手占比 ${(a.top5Share*100).toFixed(0)}%
 - 语种：中文 ${a.langCount['中文']}首(${(a.cnPct*100).toFixed(0)}%)、英文 ${a.langCount['英文']}首、日韩其他 ${a.langCount['日文']+a.langCount['韩文']+a.langCount['其他']}首
-- 年代（识别 ${a.yearKnown}/${a.N}）：${['1980s','1990s','2000s','2010s','2020s'].map(d=>d.replace('s','0s')+' '+a.decadeCount[d]).join('、')}；平均年份 ${a.avgYear?Math.round(a.avgYear):'约2010'}
+- 年代（识别 ${a.yearKnown}/${a.N}）：${['1980s','1990s','2000s','2010s','2020s'].map(d=>decLabel(d)+' '+a.decadeCount[d]).join('、')}；平均年份 ${a.avgYear?Math.round(a.avgYear):'约2010'}
 - 歌词情绪：标题甜蜜词 ${a.sweet} 处 vs 伤感词 ${a.bitter} 处
 - 性格线索：${p.flavor}；${p.code[3]==='S'?'情绪表达偏明亮细腻':'共情深沉、内省型'}；${p.code[0]==='D'?'忠诚深耕式听歌':'广度探索式听歌'}
 - 数据来源：QQ音乐公开歌单 ${pid}（music-taste 生成，娱乐向，不构成心理测评）`;
@@ -427,7 +428,7 @@ function renderCharts(a) {
   const decKeys = ['1980s', '1990s', '2000s', '2010s', '2020s', '未知'];
   const c3 = mk($('chartYear'));
   c3.setOption({ ...dark, grid: { left: 40, right: 20, top: 20, bottom: 30 },
-    xAxis: { type: 'category', data: decKeys.map(d => d.replace('s', '0年代').replace('未知', '未知')), axisLabel: { color: '#cfc8ef', fontSize: 11 } },
+    xAxis: { type: 'category', data: decKeys.map(decLabel), axisLabel: { color: '#cfc8ef', fontSize: 11 } },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } } },
     series: [{ type: 'bar', data: decKeys.map(d => a.decadeCount[d]), barWidth: 26,
       itemStyle: { borderRadius: [8, 8, 0, 0], color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [{ offset: 0, color: '#7b61ff' }, { offset: 1, color: '#ffd93d' }]) },
