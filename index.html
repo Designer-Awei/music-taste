@@ -6,7 +6,7 @@
 <title>歌品 · QQ音乐歌单人格分析</title>
 <meta name="description" content="粘贴QQ音乐歌单分享链接，一键解析你的音乐人格：可视化图表 + 歌品人格卡 + Agent记忆件">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --bg:#0c0c1d; --bg2:#151233; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
@@ -63,6 +63,12 @@ nav a:hover{border-color:var(--ac1);color:var(--tx)}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 .ptext{font-size:13px;color:var(--tx2);margin-top:8px;text-align:center}
 footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;border-top:1px solid rgba(255,255,255,.07);margin-top:60px}
+#shareModal{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center}
+.modal-mask{position:absolute;inset:0;background:rgba(5,4,15,.82);backdrop-filter:blur(6px)}
+.modal-oxed{position:relative;max-width:430px;width:93vw;max-height:93vh;overflow:auto;background:#191336;border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px}
+.modal-title{font-size:19px;font-weight:800;margin-bottom:12px;text-align:center}
+#shareCanvas{width:100%;border-radius:14px;display:block}
+.modal-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
 @media(max-width:640px){.logo{font-size:44px}.inputbar{flex-direction:column}.ptype-name{font-size:32px}}
 </style>
 </head>
@@ -99,7 +105,7 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
       <div class="traits" id="pTraits"></div>
       <div class="evidence" id="pEvidence">—</div>
       <div class="foot">
-        <button class="btn small" onclick="saveCard()">保存人格卡图片</button>
+        <button class="btn small" onclick="openShare()">🚀 导出分享卡</button>
         <button class="btn small ghost" onclick="copyLine()">复制一句话</button>
       </div>
     </div>
@@ -107,8 +113,8 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
 
   <!-- 三层输出 -->
   <section class="section" id="secOut" style="display:none">
-    <div class="h2">三层输出：传播 · 档案 · Agent 记忆件</div>
-    <div class="sub">同一份数据，按用途产出三种文本。Agent 记忆块可直接粘贴进 Hermes / Codex / DSH 的记忆系统，把歌品变成个人 agent 的长期记忆输入。</div>
+    <div class="h2">把歌品带走</div>
+    <div class="sub">发给朋友、写进个人简介、喂给你的 AI 助手——同一份数据，三种用法。其中「Agent 记忆块」可直接粘贴进 Hermes / Codex / DSH 的记忆系统。</div>
     <div class="tabs">
       <div class="tab on" onclick="switchTab(0,this)">📄 叙事档案</div>
       <div class="tab" onclick="switchTab(1,this)">🤖 Agent 记忆块</div>
@@ -124,33 +130,45 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
 
   <!-- 统计 -->
   <section class="section" id="secStats" style="display:none">
-    <div class="h2">数据总览</div>
+    <div class="h2">你的音乐 DNA</div>
     <div class="grid g4" id="stats"></div>
   </section>
 
   <!-- 图表 -->
   <section class="section" id="secCharts" style="display:none">
-    <div class="h2">可视化分析</div>
+    <div class="h2">歌单里的秘密</div>
     <div class="grid g2">
       <div class="card"><div class="h2" style="font-size:17px">🎤 Top 10 歌手</div><div class="chart" id="chartArtist"></div></div>
       <div class="card"><div class="h2" style="font-size:17px">🌍 语种分布</div><div class="chart" id="chartLang"></div></div>
-      <div class="card"><div class="h2" style="font-size:17px">📅 发布年代分布</div><div class="sub" id="yearNote" style="margin:2px 0 0"></div><div class="chart" id="chartYear"></div></div>
       <div class="card"><div class="h2" style="font-size:17px">🎯 听歌风格雷达</div><div class="chart" id="chartRadar"></div></div>
     </div>
   </section>
 
   <!-- 导出 -->
   <section class="section" id="secExport" style="display:none">
-    <div class="h2">导出歌单</div>
+    <div class="h2">带走完整歌单</div>
     <div class="sub">数据完全来自你的浏览器本地解析，放心导出</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn small" onclick="exportCsv()">CSV</button>
       <button class="btn small" onclick="exportJson()">JSON</button>
       <button class="btn small" onclick="exportTxt()">TXT</button>
+      <button class="btn small" onclick="openShare()">🚀 生成分享卡</button>
       <button class="btn small ghost" onclick="copyList()">复制歌单文本</button>
       <a class="btn small ghost" id="dlLink" href="download/">完整 TXT 导出页 →</a>
     </div>
   </section>
+</div>
+<div id="shareModal" style="display:none">
+  <div class="modal-mask" onclick="closeShare()"></div>
+  <div class="modal-box">
+    <div class="modal-title">你的歌品分享卡 🚀</div>
+    <canvas id="shareCanvas" width="750" height="1000"></canvas>
+    <div class="modal-actions">
+      <button class="btn small" onclick="downloadShare()">下载分享图</button>
+      <button class="btn small ghost" onclick="closeShare()">关闭</button>
+    </div>
+    <div class="hint" style="text-align:center">手机可长按图片保存 · 扫码直达解析页</div>
+  </div>
 </div>
 <footer>
   歌品 · 由 <a href="https://github.com/Designer-Awei/music-taste" target="_blank">music-taste</a> 生成 · 数据来自 QQ 音乐公开歌单（Meting）与 MusicBrainz 公开数据库，仅供娱乐参考<br>
@@ -307,6 +325,11 @@ function analyze(songs) {
     for (const s of songs) if (s.year) { sum += s.year; cnt++; }
     avgYear = sum / cnt;
   }
+  if (avgYear === null) { // 启发式：常听歌手活跃期加权（不联网、即时）
+    let ws = 0, wc = 0;
+    for (const [ar, cnt] of artists) if (ERA_DICT[ar]) { ws += ERA_DICT[ar] * cnt; wc += cnt; }
+    if (wc > 0) avgYear = ws / wc;
+  }
   return { N, artists, artistCount, langCount, decadeCount, top1Share, top5Share, uniqueRatio, cnPct, yearKnown, avgYear, sweet, bitter };
 }
 
@@ -339,7 +362,7 @@ function persona(a) {
   const traitMap = {
     D: `深耕型 · Top5 歌手占 ${(a.top5Share*100).toFixed(0)}%`, B: `广度型 · 歌手 ${a.artists.length} 位均匀分布`,
     C: `华语系 · 中文歌占 ${(a.cnPct*100).toFixed(0)}%`, W: `世界系 · 外文歌占 ${((1-a.cnPct)*100).toFixed(0)}%`,
-    N: `怀旧系 · 平均年代 ${a.avgYear ? Math.round(a.avgYear) : '2010 前后'}`, T: `潮流系 · 平均年代 ${a.avgYear ? Math.round(a.avgYear) : '2015 后'}`,
+    N: `怀旧系 · 常听 ${a.avgYear ? Math.round(a.avgYear) : '2010'} 前后`, T: `潮流系 · 常听 ${a.avgYear ? Math.round(a.avgYear) : '2015'} 后`,
     S: `甜歌系 · 甜蜜词 ${a.sweet} 处`, M: `苦歌系 · 伤感词 ${a.bitter} 处`
   };
   return { code, name: t.name, slogan: t.slogan, flavor: t.flavor,
@@ -355,14 +378,13 @@ function buildOutputs(a, p, pid, dateStr) {
     .map(d => `${decLabel(d)}歌曲 ${a.decadeCount[d]} 首（占已识别的 ${(a.decadeCount[d]/Math.max(a.yearKnown,1)*100).toFixed(0)}%）`)
     .join('，');
   const narrative =
-`你的歌品类型为【${p.name}】（${p.code}）。歌单共收录 ${a.N} 首歌，其中中文歌 ${a.langCount['中文']} 首（占 ${(a.cnPct*100).toFixed(1)}%）、英文歌 ${a.langCount['英文']} 首、日韩及其他外语歌 ${a.langCount['日文']+a.langCount['韩文']+a.langCount['其他']} 首；${decLine || '年代分布暂未识别'}。全单涉及 ${a.artists.length} 位歌手，${topArtist} 居首，前三名为 ${top3}，头部集中度（Top5 占比）约 ${(a.top5Share*100).toFixed(0)}%。${p.flavor}可以看出你是一个${p.code[3]==='S'?'心思细腻、情绪明亮':'心思细腻、共情深沉'}的人，${p.code[0]==='D'?'对认定的喜好有很强的忠诚度':'对世界保持着开放的好奇'}，音乐对你而言不只是背景音，而是整理情绪、保存记忆的私人空间。（数据来源：QQ音乐公开歌单 ${pid}，生成于 ${dateStr}）`;
+`你的歌品类型为【${p.name}】（${p.code}）。歌单共收录 ${a.N} 首歌，其中中文歌 ${a.langCount['中文']} 首（占 ${(a.cnPct*100).toFixed(1)}%）、英文歌 ${a.langCount['英文']} 首、日韩及其他外语歌 ${a.langCount['日文']+a.langCount['韩文']+a.langCount['其他']} 首。全单涉及 ${a.artists.length} 位歌手，${topArtist} 居首，前三名为 ${top3}，头部集中度（Top5 占比）约 ${(a.top5Share*100).toFixed(0)}%。${p.flavor}可以看出你是一个${p.code[3]==='S'?'心思细腻、情绪明亮':'心思细腻、共情深沉'}的人，${p.code[0]==='D'?'对认定的喜好有很强的忠诚度':'对世界保持着开放的好奇'}，音乐对你而言不只是背景音，而是整理情绪、保存记忆的私人空间。（数据来源：QQ音乐公开歌单 ${pid}，生成于 ${dateStr}）`;
 
   const facts =
 `【用户音乐画像 · music-taste ${dateStr}】
 - 歌品类型：${p.name}（${p.code}，4轴：${p.code[0]==='D'?'深耕':'广度'}/${p.code[1]==='C'?'华语':'世界'}/${p.code[2]==='N'?'怀旧':'潮流'}/${p.code[3]==='S'?'甜系':'苦系'}）
 - 歌单规模：${a.N} 首 / ${a.artists.length} 位歌手；Top1：${topArtist}；Top5 歌手占比 ${(a.top5Share*100).toFixed(0)}%
 - 语种：中文 ${a.langCount['中文']}首(${(a.cnPct*100).toFixed(0)}%)、英文 ${a.langCount['英文']}首、日韩其他 ${a.langCount['日文']+a.langCount['韩文']+a.langCount['其他']}首
-- 年代（识别 ${a.yearKnown}/${a.N}）：${['1980s','1990s','2000s','2010s','2020s'].map(d=>decLabel(d)+' '+a.decadeCount[d]).join('、')}；平均年份 ${a.avgYear?Math.round(a.avgYear):'约2010'}
 - 歌词情绪：标题甜蜜词 ${a.sweet} 处 vs 伤感词 ${a.bitter} 处
 - 性格线索：${p.flavor}；${p.code[3]==='S'?'情绪表达偏明亮细腻':'共情深沉、内省型'}；${p.code[0]==='D'?'忠诚深耕式听歌':'广度探索式听歌'}
 - 数据来源：QQ音乐公开歌单 ${pid}（music-taste 生成，娱乐向，不构成心理测评）`;
@@ -373,14 +395,13 @@ function buildOutputs(a, p, pid, dateStr) {
 
 "请以【${'{用户昵称}'}】的音乐画像为素材，写一篇 {平台} 风格的短内容。
 已知画像：歌品类型【${'{歌品类型}'}】，歌单 ${'{N}'} 首歌中中文 ${'{中文数}'} 首（${'{中文占比}'}%），
-${'{00年代}'} 年代歌曲 ${'{数量}'} 首、${'{10年代}'} 年代歌曲 ${'{数量}'} 首；
 最爱歌手 ${'{Top1歌手}'}（${'{数量}'} 首），头部集中度 ${'{Top5占比}'}%；
 情绪词甜蜜 ${'{甜}'} 处 vs 伤感 ${'{苦}'} 处。
 要求：1) 开头直接下判断不铺垫；2) 引用 2-3 个上面的真实数字；3) 语气 {毒舌/温暖/玩梗}；4) 结尾带一句互动钩子。"
 
 变量对照表：{N}=总曲目 ${a.N}、{中文数}=${a.langCount['中文']}、{中文占比}=${(a.cnPct*100).toFixed(0)}、
 {Top1歌手}=${a.artists[0]?a.artists[0][0]:'—'}、{Top5占比}=${(a.top5Share*100).toFixed(0)}、{甜}=${a.sweet}、{苦}=${a.bitter}、
-{歌品类型}=${p.name}、{00年代}=${a.decadeCount['2000s']}、{10年代}=${a.decadeCount['2010s']}（其余变量同理从上方数据取）`;
+{歌品类型}=${p.name}（其余变量同理从上方数据取）`;
 
   return [narrative, facts, promptTpl];
 }
@@ -397,7 +418,6 @@ function renderStats(a) {
     ['歌手数', a.artists.length + ' 位'],
     ['Top1 占比', (a.top1Share * 100).toFixed(1) + '%'],
     ['中文占比', (a.cnPct * 100).toFixed(1) + '%'],
-    ['年代识别', a.yearKnown + '/' + a.N],
     ['甜蜜 : 伤感', a.sweet + ' : ' + a.bitter]
   ];
   $('stats').innerHTML = items.map(x => `<div class="card stat"><div class="num">${x[1]}</div><div class="lab">${x[0]}</div></div>`).join('');
@@ -424,16 +444,6 @@ function renderCharts(a) {
       itemStyle: { borderColor: '#151233', borderWidth: 3, borderRadius: 8 },
       label: { color: '#e8e3ff', formatter: '{b}\n{c} 首' },
       data: langData, color: ['#ff4d8d', '#7b61ff', '#4d96ff', '#ffd93d', '#6bcB77'] }] });
-  // 年代 bar
-  const decKeys = ['1980s', '1990s', '2000s', '2010s', '2020s', '未知'];
-  const c3 = mk($('chartYear'));
-  c3.setOption({ ...dark, grid: { left: 40, right: 20, top: 20, bottom: 30 },
-    xAxis: { type: 'category', data: decKeys.map(decLabel), axisLabel: { color: '#cfc8ef', fontSize: 11 } },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } } },
-    series: [{ type: 'bar', data: decKeys.map(d => a.decadeCount[d]), barWidth: 26,
-      itemStyle: { borderRadius: [8, 8, 0, 0], color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [{ offset: 0, color: '#7b61ff' }, { offset: 1, color: '#ffd93d' }]) },
-      label: { show: true, position: 'top', color: '#ffd93d' } }] });
-  $('yearNote').textContent = `基于 MusicBrainz 公开数据逐首识别（识别 ${a.yearKnown}/${a.N} 首，未识别计入「未知」）`;
   // 雷达
   const c4 = mk($('chartRadar'));
   const breadth = Math.min(100, Math.round(a.uniqueRatio * 130));
@@ -476,15 +486,90 @@ function downloadMd() {
   const md = `# 我的音乐画像（music-taste）\n\n> 由 [music-taste](https://github.com/Designer-Awei/music-taste) 于 ${new Date().toLocaleDateString('zh-CN')} 生成\n> 用法：将下方「Agent 记忆块」粘贴进 Hermes/Codex/DSH 的记忆系统（MEMORY.md / AGENTS.md）\n\n## 叙事档案\n\n${OUT[0]}\n\n## Agent 记忆块\n\n\`\`\`\n${OUT[1]}\n\`\`\`\n`;
   download(`音乐画像_MEMORY_${PID}.md`, md, 'text/markdown');
 }
-function saveCard() {
-  const el = $('poster');
-  if (!window.html2canvas) { alert('图片组件未加载，可直接截图保存'); return; }
-  html2canvas(el, { backgroundColor: null, scale: 2 }).then(canvas => {
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `歌品人格_${PERSONA.code}.png`;
-    a.click();
+/* ========== 分享卡（canvas 直绘 + 二维码） ========== */
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  let line = '', n = 0;
+  for (const ch of text) {
+    if (ctx.measureText(line + ch).width > maxWidth && line) {
+      ctx.fillText(line, x, y + n * lineHeight); n++; line = ch;
+      if (n >= maxLines) return y + n * lineHeight;
+    } else line += ch;
+  }
+  if (line) { ctx.fillText(line, x, y + n * lineHeight); n++; }
+  return y + n * lineHeight;
+}
+function makeQR(text, size) {
+  return new Promise(res => {
+    const div = document.createElement('div');
+    new QRCode(div, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+    setTimeout(() => {
+      const c = div.querySelector('canvas');
+      if (c) return res(c);
+      const img = div.querySelector('img');
+      const cv = document.createElement('canvas'); cv.width = cv.height = size;
+      const i2 = new Image();
+      i2.onload = () => { cv.getContext('2d').drawImage(i2, 0, 0, size, size); res(cv); };
+      i2.src = img.src;
+    }, 150);
   });
+}
+async function openShare() {
+  if (!window.QRCode) { alert('二维码组件未加载，请刷新重试'); return; }
+  $('shareModal').style.display = 'flex';
+  const cv = $('shareCanvas'), ctx = cv.getContext('2d');
+  const W = 750, H = 1000, a = ANALYSIS, p = PERSONA;
+  // 背景
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#2b1650'); g.addColorStop(.55, '#4a1d6e'); g.addColorStop(1, '#1d2c66');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(W * .9, 20, 0, W * .9, 20, 520);
+  rg.addColorStop(0, 'rgba(255,77,141,.32)'); rg.addColorStop(1, 'rgba(255,77,141,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  const rg2 = ctx.createRadialGradient(0, H, 0, 0, H, 480);
+  rg2.addColorStop(0, 'rgba(77,150,255,.26)'); rg2.addColorStop(1, 'rgba(77,150,255,0)');
+  ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
+  // 品牌头
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffd93d'; ctx.font = '700 30px sans-serif';
+  ctx.fillText('♪  歌品 MUSIC TASTE', 64, 96);
+  ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = '23px sans-serif';
+  ctx.fillText('我的 QQ 音乐人格解析', 64, 140);
+  // 人格名
+  const tg = ctx.createLinearGradient(64, 0, 660, 0);
+  tg.addColorStop(0, '#ffd93d'); tg.addColorStop(.6, '#ff8e53'); tg.addColorStop(1, '#ff4d8d');
+  ctx.fillStyle = tg; ctx.font = '900 68px sans-serif';
+  ctx.fillText(p.name, 64, 250);
+  ctx.fillStyle = '#d9d2f7'; ctx.font = '27px sans-serif';
+  ctx.fillText(p.code + ' · ' + p.slogan, 64, 302);
+  // 分隔线
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(64, 340); ctx.lineTo(W - 64, 340); ctx.stroke();
+  // 解析语
+  ctx.fillStyle = '#f0eefc'; ctx.font = '28px sans-serif';
+  const line = `歌单 ${a.N} 首、${a.artists.length} 位歌手，中文占 ${(a.cnPct * 100).toFixed(0)}%；${p.flavor}`;
+  const afterY = wrapText(ctx, line, 64, 405, 622, 46, 5);
+  // 数据条
+  ctx.fillStyle = '#ffd93d'; ctx.font = '600 24px sans-serif';
+  ctx.fillText(`${a.N} 首歌  ·  ${a.artists.length} 位歌手  ·  Top1 ${(a.top1Share * 100).toFixed(0)}%  ·  甜苦 ${a.sweet}:${a.bitter}`, 64, afterY + 46);
+  // 二维码 + 网址
+  const shareUrl = location.origin + location.pathname.replace(/\/?$/, '/') + '?id=' + PID;
+  const qr = await makeQR(shareUrl, 210);
+  ctx.drawImage(qr, 64, H - 330, 210, 210);
+  ctx.fillStyle = '#cfc8ef'; ctx.font = '22px sans-serif';
+  ctx.fillText('扫码测你的歌品', 64, H - 92);
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 38px sans-serif';
+  ctx.fillText(location.host, 316, H - 262);
+  ctx.fillStyle = '#a8a3c9'; ctx.font = '23px sans-serif';
+  wrapText(ctx, '复制歌单分享链接到此网站，一键生成你的音乐人格卡', 316, H - 216, 380, 34, 3);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '20px sans-serif';
+  ctx.fillText(`歌单 #${PID} · ${new Date().toISOString().slice(0, 10)} · 仅供娱乐`, 316, H - 100);
+}
+function closeShare() { $('shareModal').style.display = 'none'; }
+function downloadShare() {
+  const a = document.createElement('a');
+  a.href = $('shareCanvas').toDataURL('image/png');
+  a.download = `歌品分享卡_${PERSONA.code}.png`;
+  a.click();
 }
 /* ========== 主流程 ========== */
 let OUT = [], ANALYSIS = null, PERSONA = null, SONGS = [], PID = '';
@@ -511,14 +596,7 @@ async function start() {
     SONGS = (await fetchPlaylist(id)).map(t => ({ title: t.title, artist: t.author, songmid: t.songmid }));
     if (!SONGS.length) throw new Error('歌单为空或不存在（私密歌单暂不支持，请先设为公开）');
     const dateStr = new Date().toISOString().slice(0, 10);
-    // ① 先出速览版（年代列暂为未知）
-    setProgress(30, `已拉取 ${SONGS.length} 首，先出速览结果…`);
-    ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
-    OUT = buildOutputs(ANALYSIS, PERSONA, PID, dateStr);
-    renderAll(dateStr);
-    // ② 后台逐首识别年代，完成后自动刷新图表与人格
-    await enrichYears(SONGS);
-    setProgress(88, '年代识别完成，正在刷新结果…');
+    setProgress(60, `已拉取 ${SONGS.length} 首，正在生成解析…`);
     ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
     OUT = buildOutputs(ANALYSIS, PERSONA, PID, dateStr);
     renderAll(dateStr);
