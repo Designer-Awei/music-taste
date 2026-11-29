@@ -29,6 +29,8 @@ td,th{border:1px solid rgba(255,255,255,.1);padding:9px 12px;text-align:left}
 th{background:rgba(255,255,255,.06)}
 footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;margin-top:50px}
 a{color:var(--ac3)}
+nav a,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){.wrap{padding:0 16px}.inputbar,.actions{flex-direction:column}.inputbar input{min-width:0;font-size:16px}nav{padding:10px;gap:5px}nav a{padding:6px 10px}.btn{width:100%;margin-inline:0}pre,td{overflow-wrap:anywhere}h1{font-size:30px}}
 </style>
 </head>
 <body>
@@ -73,7 +75,7 @@ a{color:var(--ac3)}
 - 性格线索：你把深夜调成了单曲循环模式……；共情深沉、内省型；广度探索式听歌</pre>
 
   <h2>提示词模板（内容创作用）</h2>
-  <p>主页第三个标签「🧩 提示词模板」提供带 <code>{变量}</code> 占位符的创作提示词，变量对照表已自动填好实际值。写小红书/公众号时把「用户昵称」「平台」「语气」替换掉就能直接投喂 LLM，产出的内容自动带真实数据——这就是「模板化类型评价」的意思：一份模板，无数种画像，数据永远是真的。</p>
+  <p>主页第三个标签「🧩 提示词模板」提供创作提示词，歌品人格、歌手和数字均已填好。写小红书/公众号时把「用户昵称」「平台」「语气」替换掉就能直接投喂 LLM，产出的内容自动带真实数据——这就是「模板化类型评价」的意思：一份模板，无数种画像，数据永远是真的。</p>
 
   <h2>给开发者</h2>
   <p>想自动化整条链路？本站纯静态无后端，数据接口：</p>
@@ -81,9 +83,9 @@ a{color:var(--ac3)}
 GET https://vercel-meting-api.musifei.org/api?server=tencent&type=playlist&id={歌单ID}
 → [{title, author, songmid, pic, lrc, url}]
 
-# 歌曲年代（MusicBrainz，CORS 开放，限速 1请求/秒）
-GET https://musicbrainz.org/ws/2/recording/?query=recording:"{歌名}" AND artist:"{歌手}"&fmt=json&limit=3
-→ recordings[].first-release-date / releases[].date</pre>
+# 歌曲年代（QQ 音乐公开曲目详情）
+music.pf_song_detail_svr / get_song_detail_yqq
+→ track_info.time_public（按曲目 ID 批量核对）</pre>
   <p>把解析和输出逻辑包成 Hermes skill 或 Codex skill 时，直接复用以上两个接口即可；也可以直接 fork 本仓库。</p>
 
   <a class="btn" href="../">← 回主页生成我的画像</a>

@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'none'; script-src 'unsafe-inline' https://u.y.qq.com; base-uri 'none'; form-action 'none'"
+/>
+<script>
+  // This document runs with an opaque origin. QQ's JSONP never executes in the report.
+  const mids = location.hash.slice(1).split(',');
+  if (
+    mids.length <= 10 &&
+    mids.every((mid) => /^[A-Za-z0-9]{1,32}$/.test(mid))
+  ) {
+    const data = {};
+    mids.forEach((mid, i) => {
+      data['song' + i] = {
+        module: 'music.pf_song_detail_svr',
+        method: 'get_song_detail_yqq',
+        param: { song_mid: mid },
+      };
+    });
+    window.receiveYears = (response) => {
+      const years = mids.map((mid, i) => {
+        const track = response?.['song' + i]?.data?.track_info;
+        return track?.mid === mid ? parseInt(track.time_public, 10) : null;
+      });
+      parent.postMessage({ years }, '*');
+    };
+    const script = document.createElement('script');
+    script.src =
+      'https://u.y.qq.com/cgi-bin/musicu.fcg?' +
+      new URLSearchParams({
+        format: 'jsonp',
+        callback: 'receiveYears',
+        data: JSON.stringify(data),
+      });
+    script.onerror = () => parent.postMessage({ years: [] }, '*');
+    document.head.append(script);
+  }
+</script>
