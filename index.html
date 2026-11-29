@@ -8,7 +8,6 @@
 <meta name="description" content="粘贴QQ音乐歌单分享链接，一键解析你的音乐人格：可视化图表 + 歌品人格卡 + Agent记忆件">
 <script src="vendor/echarts.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --bg:#0c0c1d; --bg2:#151233; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
@@ -169,7 +168,7 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;b
       <button class="btn small" onclick="downloadShare()">下载分享图</button>
       <button class="btn small ghost" onclick="closeShare()">关闭</button>
     </div>
-    <div class="hint" style="text-align:center">手机可长按图片保存 · 扫码直达解析页</div>
+    <div class="hint" id="shareStatus" style="text-align:center">手机可长按图片保存 · 扫码直达解析页</div>
   </div>
 </div>
 <footer>
@@ -502,21 +501,26 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
 }
 function makeQR(text, size) {
   return new Promise(res => {
-    const div = document.createElement('div');
-    new QRCode(div, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
-    setTimeout(() => {
-      const c = div.querySelector('canvas');
-      if (c) return res(c);
-      const img = div.querySelector('img');
-      const cv = document.createElement('canvas'); cv.width = cv.height = size;
-      const i2 = new Image();
-      i2.onload = () => { cv.getContext('2d').drawImage(i2, 0, 0, size, size); res(cv); };
-      i2.src = img.src;
-    }, 150);
+    try {
+      const q = qrcode(0, 'M');
+      q.addData(text);
+      q.make();
+      const n = q.getModuleCount();
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#151233';
+      const cell = size / (n + 2);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (q.isDark(r, c)) ctx.fillRect(Math.round((c + 1) * cell), Math.round((r + 1) * cell), Math.ceil(cell), Math.ceil(cell));
+      }
+      res(cv);
+    } catch (e) { res(null); }
   });
 }
 async function openShare() {
-  if (!window.QRCode) { alert('二维码组件未加载，请刷新重试'); return; }
+  if (typeof qrcode === 'undefined') { alert('二维码组件未加载，请刷新重试'); return; }
   $('shareModal').style.display = 'flex';
   const cv = $('shareCanvas'), ctx = cv.getContext('2d');
   const W = 750, H = 1000, a = ANALYSIS, p = PERSONA;
@@ -556,7 +560,7 @@ async function openShare() {
   // 二维码 + 网址
   const shareUrl = location.origin + location.pathname.replace(/\/?$/, '/') + '?id=' + PID;
   const qr = await makeQR(shareUrl, 210);
-  ctx.drawImage(qr, 64, H - 330, 210, 210);
+  if (qr) ctx.drawImage(qr, 64, H - 330, 210, 210);
   ctx.fillStyle = '#cfc8ef'; ctx.font = '22px sans-serif';
   ctx.fillText('扫码测你的歌品', 64, H - 92);
   ctx.fillStyle = '#ffffff'; ctx.font = '800 38px sans-serif';
@@ -568,10 +572,20 @@ async function openShare() {
 }
 function closeShare() { $('shareModal').style.display = 'none'; }
 function downloadShare() {
-  const a = document.createElement('a');
-  a.href = $('shareCanvas').toDataURL('image/png');
-  a.download = `歌品分享卡_${PERSONA.code}.png`;
-  a.click();
+  const cv = $('shareCanvas');
+  const done = msg => { const el = $('shareStatus'); if (el) el.textContent = msg; };
+  cv.toBlob(blob => {
+    if (!blob) { done('生成失败，请长按图片保存'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `歌品分享卡_${PERSONA.code}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    done('已开始下载 ✓ 没弹窗的话请长按图片保存');
+  }, 'image/png');
 }
 /* ========== 主流程 ========== */
 let OUT = [], ANALYSIS = null, PERSONA = null, SONGS = [], PID = '';
