@@ -384,7 +384,6 @@ ${'{00年代}'} 年代歌曲 ${'{数量}'} 首、${'{10年代}'} 年代歌曲 ${
 }
 
 /* ========== 渲染 ========== */
-let OUT = [], ANALYSIS = null, PERSONA = null, SONGS = [], PID = '';
 function switchTab(i, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
   el.classList.add('on');
@@ -404,9 +403,10 @@ function renderStats(a) {
 function renderCharts(a) {
   if (!window.echarts) { $('secCharts').querySelector('.grid').innerHTML = '<div class="card">图表库加载失败，请刷新重试（数据总览里的数字不受影响）</div>'; return; }
   const dark = { backgroundColor: 'transparent', textStyle: { color: '#cfc8ef' } };
+  const mk = el => { const ex = echarts.getInstanceByDom(el); if (ex) ex.dispose(); return echarts.init(el); };
   // Top10 歌手
   const top10 = a.artists.slice(0, 10).reverse();
-  const c1 = echarts.init($('chartArtist'));
+  const c1 = mk($('chartArtist'));
   c1.setOption({ ...dark, grid: { left: 110, right: 30, top: 10, bottom: 25 },
     xAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } }, textStyle: { color: '#a8a3c9' } },
     yAxis: { type: 'category', data: top10.map(x => x[0]), axisLabel: { color: '#cfc8ef', fontSize: 12 } },
@@ -415,7 +415,7 @@ function renderCharts(a) {
       label: { show: true, position: 'right', color: '#ffd93d', fontWeight: 700 } }] });
   // 语种 donut
   const langData = Object.entries(a.langCount).filter(x => x[1] > 0).map(([k, v]) => ({ name: k, value: v }));
-  const c2 = echarts.init($('chartLang'));
+  const c2 = mk($('chartLang'));
   c2.setOption({ ...dark,
     legend: { bottom: 0, textStyle: { color: '#cfc8ef' } },
     series: [{ type: 'pie', radius: ['42%', '68%'], center: ['50%', '44%'],
@@ -424,7 +424,7 @@ function renderCharts(a) {
       data: langData, color: ['#ff4d8d', '#7b61ff', '#4d96ff', '#ffd93d', '#6bcB77'] }] });
   // 年代 bar
   const decKeys = ['1980s', '1990s', '2000s', '2010s', '2020s', '未知'];
-  const c3 = echarts.init($('chartYear'));
+  const c3 = mk($('chartYear'));
   c3.setOption({ ...dark, grid: { left: 40, right: 20, top: 20, bottom: 30 },
     xAxis: { type: 'category', data: decKeys.map(d => d.replace('s', '0年代').replace('未知', '未知')), axisLabel: { color: '#cfc8ef', fontSize: 11 } },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } } },
@@ -433,7 +433,7 @@ function renderCharts(a) {
       label: { show: true, position: 'top', color: '#ffd93d' } }] });
   $('yearNote').textContent = `基于 MusicBrainz 公开数据逐首识别（识别 ${a.yearKnown}/${a.N} 首，未识别计入「未知」）`;
   // 雷达
-  const c4 = echarts.init($('chartRadar'));
+  const c4 = mk($('chartRadar'));
   const breadth = Math.min(100, Math.round(a.uniqueRatio * 130));
   const loyalty = Math.round(a.top5Share * 200);
   const cn = Math.round(a.cnPct * 100);
@@ -484,8 +484,21 @@ function saveCard() {
     a.click();
   });
 }
-
 /* ========== 主流程 ========== */
+let OUT = [], ANALYSIS = null, PERSONA = null, SONGS = [], PID = '';
+function renderAll(dateStr) {
+  const a = ANALYSIS, p = PERSONA;
+  $('pCode').textContent = `${p.code} · 歌品人格`;
+  $('pName').textContent = p.name;
+  $('pSlogan').textContent = p.slogan;
+  $('pTraits').innerHTML = p.traits.map(t => `<span class="trait">${t}</span>`).join('');
+  $('pEvidence').innerHTML = `📊 证据：${OUT[0].match(/歌单共收录.*?。/)?.[0] || ''}${p.flavor}`;
+  $('outbox').textContent = OUT[0];
+  renderStats(a);
+  renderCharts(a);
+  ['secPersona', 'secOut', 'secStats', 'secCharts', 'secExport'].forEach(x => $(x).style.display = 'block');
+  $('dlLink').href = 'download/#id=' + PID;
+}
 async function start() {
   $('err').style.display = 'none';
   const id = extractId($('input').value);
@@ -495,27 +508,21 @@ async function start() {
     setProgress(5, '正在拉取歌单…');
     SONGS = (await fetchPlaylist(id)).map(t => ({ title: t.title, artist: t.author, songmid: t.songmid }));
     if (!SONGS.length) throw new Error('歌单为空或不存在（私密歌单暂不支持，请先设为公开）');
-    setProgress(30, `已拉取 ${SONGS.length} 首，开始分析…`);
-    await enrichYears(SONGS);
-    setProgress(78, '正在生成人格分析…');
-    ANALYSIS = analyze(SONGS);
-    PERSONA = persona(ANALYSIS);
     const dateStr = new Date().toISOString().slice(0, 10);
+    // ① 先出速览版（年代列暂为未知）
+    setProgress(30, `已拉取 ${SONGS.length} 首，先出速览结果…`);
+    ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
     OUT = buildOutputs(ANALYSIS, PERSONA, PID, dateStr);
-    // 渲染人格卡
-    $('pCode').textContent = `${PERSONA.code} · 歌品人格`;
-    $('pName').textContent = PERSONA.name;
-    $('pSlogan').textContent = PERSONA.slogan;
-    $('pTraits').innerHTML = PERSONA.traits.map(t => `<span class="trait">${t}</span>`).join('');
-    $('pEvidence').innerHTML = `📊 证据：${OUT[0].match(/歌单共收录.*?。/)?.[0] || ''}${PERSONA.flavor}`;
-    $('outbox').textContent = OUT[0];
-    renderStats(ANALYSIS);
-    renderCharts(ANALYSIS);
-    ['secPersona', 'secOut', 'secStats', 'secCharts', 'secExport'].forEach(x => $(x).style.display = 'block');
+    renderAll(dateStr);
+    // ② 后台逐首识别年代，完成后自动刷新图表与人格
+    await enrichYears(SONGS);
+    setProgress(88, '年代识别完成，正在刷新结果…');
+    ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
+    OUT = buildOutputs(ANALYSIS, PERSONA, PID, dateStr);
+    renderAll(dateStr);
     setProgress(100, '解析完成！往下看你的歌品人格 ↓');
     setTimeout(() => $('progress').style.display = 'none', 1200);
     $('secPersona').scrollIntoView({ behavior: 'smooth' });
-    $('dlLink').href = 'download/#id=' + PID;
   } catch (e) {
     $('progress').style.display = 'none';
     showErr('解析失败：' + e.message + '。可能原因：歌单不存在/已设私密/接口限流，稍后重试即可');
