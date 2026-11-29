@@ -589,22 +589,6 @@ function downloadShare() {
 }
 /* ========== 主流程 ========== */
 let OUT = [], ANALYSIS = null, PERSONA = null, SONGS = [], PID = '';
-async function doYear() {
-  const btn = $('yearBtn');
-  btn.disabled = true;
-  btn.textContent = '识别中…（可继续看页面，完成后自动刷新）';
-  try {
-    await enrichYears(SONGS);
-    ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
-    OUT = buildOutputs(ANALYSIS, PERSONA, PID, new Date().toISOString().slice(0, 10));
-    renderAll();
-    btn.textContent = '✓ 年代识别完成';
-$('yearNote').textContent = a.yearKnown > 0 ? `基于 MusicBrainz 公开数据逐首识别（识别 ${a.yearKnown}/${a.N} 首，未识别计入「未知」）` : '年代数据需手动识别（点击下方按钮，逐首查询约 5 分钟）';
-  } catch (e) {
-    btn.disabled = false;
-    btn.textContent = '识别失败，点此重试';
-  }
-}
 function renderAll(dateStr) {
   const a = ANALYSIS, p = PERSONA;
   $('pCode').textContent = `${p.code} · 歌品人格`;
@@ -625,6 +609,12 @@ async function start() {
   PID = id;
   try {
     setProgress(5, '正在拉取歌单…');
+    SONGS = (await fetchPlaylist(id)).map(t => ({ title: t.title, artist: t.author, songmid: t.songmid }));
+    if (!SONGS.length) throw new Error('歌单为空或不存在（私密歌单暂不支持，请先设为公开）');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    setProgress(60, `已拉取 ${SONGS.length} 首，正在生成解析…`);
+    ANALYSIS = analyze(SONGS); PERSONA = persona(ANALYSIS);
+    OUT = buildOutputs(ANALYSIS, PERSONA, PID, dateStr);
     renderAll(dateStr);
     setProgress(100, '解析完成！往下看你的歌品人格 ↓');
     setTimeout(() => $('progress').style.display = 'none', 1200);
