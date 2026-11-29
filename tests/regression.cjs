@@ -63,6 +63,16 @@ const fs = require('fs'),
       if (fn === 'exportJson') assert.equal(JSON.parse(text)[1].year, 2010);
       if (fn === 'downloadMd') assert(text.includes('已识别 2/3'));
     }
+    await p.locator('#poster .foot button').first().click();
+    await p.waitForFunction(() => !document.querySelector('.modal-actions button').disabled);
+    const poster = p.waitForEvent('download');
+    await p.locator('.modal-actions button').first().click();
+    assert((await poster).suggestedFilename().endsWith('.png'));
+    await p.keyboard.press('Escape');
+    assert(!(await p.locator('#shareModal').isVisible()));
+    const codes = await p.evaluate(() => Object.keys(TYPES).sort());
+    await p.goto(base + '/llm/');
+    assert.deepEqual((await p.locator('.types code').allTextContents()).sort(), codes);
     await p.goto(base + '/download/#id=12345');
     await p.locator('#list:visible').waitFor();
     assert((await p.locator('#list').innerText()).includes('另一首'));

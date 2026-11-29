@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>歌品 · QQ音乐歌单人格分析</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23252039%22/><circle cx=%2250%22 cy=%2250%22 r=%2217%22 fill=%22%23ffad83%22/></svg>">
 <link rel="preconnect" href="https://vercel-meting-api.musifei.org" crossorigin>
 <meta name="description" content="粘贴QQ音乐歌单分享链接，一键解析你的音乐人格：可视化图表 + 歌品人格卡 + Agent记忆件">
 <script defer src="playlist.js"></script>
@@ -84,23 +84,50 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 #shareImage{width:100%;display:block;border-radius:12px}.chart{height:auto;min-height:220px;display:grid;align-content:center;gap:7px}.chart-row{display:grid;grid-template-columns:minmax(62px,1fr) 2fr 4ch;align-items:center;gap:8px;font-size:13px}.chart-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chart-row i{height:9px;border-radius:8px;background:var(--grad)}.chart-row b{color:#ffe078;text-align:right}.donut{margin:8px auto;width:132px;aspect-ratio:1;border-radius:50%;mask:radial-gradient(circle,transparent 48%,black 49%)}.chart canvas{width:100%;height:220px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-width:0}.outbox{overflow-wrap:anywhere}.section{animation:reveal .32s ease-out}@keyframes reveal{from{opacity:.3;transform:translateY(6px)}}
 @media(max-width:640px){nav{padding:8px 14px;gap:4px}nav a{padding:5px 9px}.wrap{padding-inline:14px}.hero{margin:16px 0}.hero:before{width:235px;right:-125px;top:-80px;opacity:.55}.logo{max-width:6em}.g2,.g4{grid-template-columns:1fr}.g4{gap:0}.stat{display:flex;align-items:center;justify-content:space-between;padding:8px 16px}.stat .num{font-size:23px}.poster,.card{padding:18px}.btn,.tab{width:100%}.modal-box{width:100%;height:100dvh;max-height:none;border-radius:0;padding:16px 12px 32px}.section{margin:24px 0}.ptype-name{font-size:34px}.inputbar input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.icon{display:inline-block;width:1.12em;height:1.12em;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:-.16em;flex:none}
+nav strong,.btn,.tab,.card .h2{display:inline-flex;align-items:center;gap:.5em}
+nav strong{font-size:20px}nav strong .icon{color:#ffb587}
+body{isolation:isolate;background:#100e1e}
+body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;background:radial-gradient(ellipse at 22% 12%,#47305488,transparent 48%),radial-gradient(ellipse at 88% 53%,#31316688,transparent 50%),radial-gradient(ellipse at 10% 96%,#45234377,transparent 40%);animation:ambient 20s ease-in-out infinite alternate}
+@keyframes ambient{to{transform:translate3d(5%,-4%,0) scale(1.06)}}
+.hero{background:linear-gradient(112deg,#231c36,#3b2846 68%,#382341);border-color:#bca4ce35;box-shadow:0 28px 80px #07041044}
+.hero:before,.poster:after{display:none}
+.vinyl{position:absolute;z-index:-1;pointer-events:none;right:-4%;top:-14%;height:130%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 3px,#e5c8cb22 3.5px 4px,transparent 4.5px 6px),conic-gradient(from 25deg,#181321,#503444 9%,#1f1828 20%,#16111c 35%,#634551 43%,#211925 53%,#16111d 70%,#4b3447 81%,#19151f 94%);box-shadow:inset 0 0 0 3px #c3a7b029,0 14px 40px #09050e99;animation:spin 16s linear infinite paused}
+.vinyl i{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#261d2d 0 5%,transparent 5.5%),linear-gradient(148deg,#f8c89b 0 43%,#dd7c79 43% 55%,#9b5a82 55% 61%,#e99578 61%);box-shadow:inset 0 0 0 2px #301a332b}
+.hero.playing .vinyl{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}
+.hero .inputbar,.hero .hint{max-width:600px}.hero .slogan{margin-top:18px}.hero .btn,.poster .btn:not(.ghost),.modal-actions .btn:not(.ghost){background:#ffbe94;color:#26192c}
+.inputbar input{transition:border-color .22s,box-shadow .22s}.inputbar input:focus{border-color:#f6ae8a;box-shadow:0 0 0 4px #ffbe941a}
+.btn:active,.tab:active{transform:scale(.975)}:focus-visible{outline:2px solid #ffca99;outline-offset:4px}.btn:disabled{opacity:.65;cursor:wait}
+.poster{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,22vw,270px);column-gap:22px;align-items:center;background:radial-gradient(ellipse at 80% 25%,#90516e77,transparent 49%),linear-gradient(125deg,#31243d,#402b51 62%,#33304c)}
+#personaArt{grid-column:2;grid-row:1/6;width:100%;height:auto;align-self:center;filter:drop-shadow(0 12px 9px #110b1f66);animation:arrive .45s ease-out both}
+.poster>:where(:not(#personaArt)){grid-column:1}.poster .foot{grid-column:1/-1}
+.ptype-name{line-height:1.2;color:#ffca98;margin:10px 0;background:none}.ptype-code{color:#f0c2ae}.ptype-slogan{margin-bottom:16px}
+.evidence{display:flex;gap:10px;background:#1b152961;border:1px solid #ffe5d81c;border-radius:12px}.evidence .icon{margin-top:4px;color:#ffc48f}.evidence strong{color:#f6d5c1}.evidence p{margin-top:4px}
+.modal-box{scrollbar-width:thin;scrollbar-color:#675772 #21192c;background:#21192c}.modal-title{color:#ffe9d6}.modal-mask{background:#0b0812d9}
+#copyStatus:not(:empty){position:fixed;z-index:101;bottom:28px;left:50%;transform:translateX(-50%);background:#f6e8d8;color:#251c31;padding:10px 24px;border-radius:99px;box-shadow:0 10px 30px #0005}
+@media(prefers-reduced-motion:no-preference){.chart-row i{transform-origin:left;animation:grow-bar .4s ease-out both}.modal-box{animation:arrive .18s ease-out both}}
+@keyframes grow-bar{from{transform:scaleX(0)}}
+@keyframes arrive{from{opacity:0;transform:translateY(5px) rotate(-2deg)}}
+@media(max-width:800px){.vinyl{height:85%;top:-6%;right:-17%}}
+@media(max-width:640px){.hero{padding-top:40px}.vinyl{width:235px;height:auto;right:-100px;top:-45px}.hero .slogan{font-size:15px}.poster{grid-template-columns:minmax(0,1fr) 102px;gap:0 6px}.poster #personaArt{grid-row:1/4}.poster .traits,.poster .evidence,.poster .foot{grid-column:1/-1}.ptype-name{font-size:clamp(25px,7vw,35px)}.ptype-code{letter-spacing:2px}.ptype-slogan{font-size:14px}.modal-actions{flex-wrap:nowrap}}
+@media(prefers-reduced-motion:reduce){.vinyl,body:before,#personaArt{animation:none!important}}
 </style>
 </head>
 <body>
-<nav><strong>♪ 歌品</strong>
+<nav><strong><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#disc"></use></svg> 歌品</strong>
   <a href="skill/">AI 记忆</a>
   <a href="download/">歌单导出</a>
   <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a>
 </nav>
 <div class="wrap">
-  <header class="hero">
+  <header class="hero"><div class="vinyl" aria-hidden="true"><i></i></div>
     <h1 class="logo">听见你的<br>音乐人格。</h1>
-    <div class="slogan">粘贴 QQ 音乐歌单分享链接，一键解析你的音乐人格</div>
+    <div class="slogan">把你的 QQ 音乐歌单，翻成一张人格唱片。</div>
     <div class="inputbar">
       <input id="input" aria-label="QQ 音乐歌单链接或 ID" placeholder="粘贴 QQ 音乐歌单链接或 ID">
       <button class="btn" onclick="start()">开始解析</button>
     </div>
-    <div class="hint">QQ 音乐 → 分享 → 复制链接· 只需公开歌单 · <a href="download/">只想下载歌单 TXT？</a></div>
+    <div class="hint">在 QQ 音乐公开歌单里，点「分享」→「复制链接」。</div>
     <div class="err" role="alert" id="err"></div>
     <div id="progress">
       <div class="pbar"><i id="pfill"></i></div>
@@ -111,16 +138,17 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
   <!-- 人格卡 -->
   <section class="section" id="secPersona" style="display:none">
     <div class="h2">你的歌品人格</div>
-    <div class="sub">基于 4 个口味轴（广度/语系/年代/情绪）× 16 型人格映射，结论均附数据证据</div>
+    <div class="sub">从你常听的歌手、语种、年代和情绪里，找到属于你的那一型。</div>
     <div class="poster" id="poster">
+      <img id="personaArt" width="314" height="314" alt="" decoding="async">
       <div class="ptype-code" id="pCode">—</div>
       <div class="ptype-name" id="pName">—</div>
       <div class="ptype-slogan" id="pSlogan">—</div>
       <div class="traits" id="pTraits"></div>
-      <div class="evidence" id="pEvidence">—</div>
+      <div class="evidence"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#bar-chart-2"></use></svg><div><strong>歌单里的线索</strong><p id="pEvidence"></p></div></div>
       <div class="foot">
-        <button class="btn small" onclick="openShare()">🚀 导出分享卡</button>
-        <button class="btn small ghost" onclick="copyLine()">复制一句话</button>
+        <button class="btn small" onclick="openShare()"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#share-2"></use></svg> 导出分享卡</button>
+        <button class="btn small ghost" onclick="copyLine()"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#copy"></use></svg> 复制一句话</button>
       </div>
     </div>
   </section>
@@ -135,10 +163,10 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
   <section class="section" id="secCharts" style="display:none">
     <div class="h2">歌单里的秘密</div>
     <div class="grid g2">
-      <div class="card"><div class="h2" style="font-size:17px">🎤 Top 10 歌手</div><div class="chart" id="chartArtist"></div></div>
-      <div class="card"><div class="h2" style="font-size:17px">🌍 语种分布</div><div class="chart" id="chartLang"></div></div>
-      <div class="card"><div class="h2" style="font-size:17px">发行年代</div><p class="sub" id="yearNote" role="status"></p><button id="retryYears" class="btn small ghost" style="display:none" onclick="updateYears()">再查未识别的歌曲</button><div class="chart" id="chartYear"></div></div>
-      <div class="card"><div class="h2" style="font-size:17px">🎯 听歌风格雷达</div><div class="chart" id="chartRadar"></div></div>
+      <div class="card"><div class="h2" style="font-size:17px"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#mic"></use></svg> Top 10 歌手</div><div class="chart" id="chartArtist"></div></div>
+      <div class="card"><div class="h2" style="font-size:17px"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#globe"></use></svg> 语种分布</div><div class="chart" id="chartLang"></div></div>
+      <div class="card"><div class="h2" style="font-size:17px"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#calendar"></use></svg> 发行年代</div><p class="sub" id="yearNote" role="status"></p><button id="retryYears" class="btn small ghost" style="display:none" onclick="updateYears()">再查未识别的歌曲</button><div class="chart" id="chartYear"></div></div>
+      <div class="card"><div class="h2" style="font-size:17px"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#activity"></use></svg> 听歌风格雷达</div><div class="chart" id="chartRadar"></div></div>
     </div>
   </section>
 
@@ -147,9 +175,9 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
     <div class="h2">把歌品带走</div>
     <div class="sub">发给朋友、写进个人简介、喂给你的 AI 助手——同一份数据，三种用法。其中「Agent 记忆块」可直接粘贴进 Hermes / Codex / DSH 的记忆系统。</div>
     <div class="tabs">
-      <button class="tab on" onclick="switchTab(0,this)">📄 画像叙事</button>
-      <button class="tab" onclick="switchTab(1,this)">🤖 AI 助手记忆</button>
-      <button class="tab" onclick="switchTab(2,this)">🧩 创作模板</button>
+      <button class="tab on" aria-pressed="true" onclick="switchTab(0,this)"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#file-text"></use></svg> 画像叙事</button>
+      <button class="tab" aria-pressed="false" onclick="switchTab(1,this)"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#cpu"></use></svg> AI 助手记忆</button>
+      <button class="tab" aria-pressed="false" onclick="switchTab(2,this)"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#edit-3"></use></svg> 创作模板</button>
     </div>
     <div class="outbox" id="outbox"></div>
     <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
@@ -167,7 +195,7 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
       <button class="btn small" onclick="exportCsv()">CSV</button>
       <button class="btn small" onclick="exportJson()">JSON</button>
       <button class="btn small" onclick="exportTxt()">TXT</button>
-      <button class="btn small" onclick="openShare()">🚀 生成分享卡</button>
+      <button class="btn small" onclick="openShare()"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#share-2"></use></svg> 生成分享卡</button>
       <button class="btn small ghost" onclick="copyList()">复制歌单文本</button>
       <a class="btn small ghost" id="dlLink" href="download/">完整 TXT 导出页 →</a>
     </div>
@@ -176,15 +204,16 @@ nav a,.tab,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 <div id="shareModal" role="dialog" aria-modal="true" aria-label="分享卡预览" style="display:none">
   <div class="modal-mask" onclick="closeShare()"></div>
   <div class="modal-box">
-    <div class="modal-title">你的歌品分享卡 🚀</div>
+    <div class="modal-title">你的歌品分享卡</div>
     <canvas hidden id="shareCanvas" style="display:none" width="750" height="1000"></canvas><img id="shareImage" alt="我的音乐人格分享海报">
     <div class="modal-actions">
-      <button class="btn small" onclick="downloadShare()">下载分享图</button>
+      <button class="btn small" onclick="downloadShare()"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#download"></use></svg> 下载分享图</button>
       <button class="btn small ghost" onclick="closeShare()">关闭</button>
     </div>
-    <div class="hint" id="shareStatus" style="text-align:center">手机可长按图片保存 · 扫码直达解析页</div>
+    <div class="hint" id="shareStatus" style="text-align:center">手机可长按图片保存</div>
   </div>
 </div>
+<div id="copyStatus" role="status"></div>
 <footer>
   歌品 · 由 <a href="https://github.com/Designer-Awei/music-taste" target="_blank">music-taste</a> 生成 · 数据来自 QQ 音乐公开歌单与 QQ 音乐曲目详情，仅供娱乐参考<br>
   人格分析不构成任何心理测评结论 · 歌单 ID 用于获取公开歌单，曲目 ID 用于查询发行日期，画像在浏览器中生成
@@ -341,9 +370,15 @@ function buildOutputs(a, p, pid, dateStr) {
 
 /* ========== 渲染 ========== */
 function switchTab(i, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
-  el.classList.add('on');
-  $('outbox').textContent = OUT[i] || '';
+  for (const tab of document.querySelectorAll('.tab')) {
+    tab.classList.toggle('on', tab === el);
+    tab.setAttribute('aria-pressed', String(tab === el));
+  }
+  const output = $('outbox');
+  output.textContent = OUT[i] || '';
+  if (OUT[i] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    output.animate([{opacity:.45, transform:'translateY(3px)'}, {opacity:1, transform:'none'}], {duration:180});
+  }
 }
 function renderStats(a) {
   const items = [
@@ -428,10 +463,13 @@ function exportCsv() {
 }
 function exportJson() { download(`歌单_${PID}.json`, JSON.stringify(SONGS, null, 2), 'application/json'); }
 function exportTxt() { download(`歌单_${PID}.txt`, `# 歌单 ${PID}（共 ${SONGS.length} 首）\n# 由 music-taste 生成\n\n` + listText()); }
+let copyTimer;
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    alert('已复制');
+    $('copyStatus').textContent = '已复制到剪贴板';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => $('copyStatus').textContent = '', 1800);
   } catch { window.prompt('请选中并复制下方文本', text); }
 }
 function copyList() { copyText(listText()); }
@@ -456,96 +494,95 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
   if (line) { ctx.fillText(line, x, y + n * lineHeight); n++; }
   return y + n * lineHeight;
 }
-function makeQR(text, size) {
-  return new Promise(res => {
-    try {
-      const q = qrcode(0, 'M');
-      q.addData(text);
-      q.make();
-      const n = q.getModuleCount();
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = size;
-      const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = '#151233';
-      const cell = Math.floor(size / (n + 8));
-      const pad = Math.floor((size - cell * n) / 2);
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        if (q.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
-      }
-      res(cv);
-    } catch (e) { res(null); }
-  });
+function characterPath(code) {
+  return 'vendor/characters/' + code + '.png';
 }
+
+function drawShareCard(ctx, a, p, id, art) {
+  const width = 750, footer = 736;
+  const ink = '#261c32', paper = '#f5e8d7';
+  const background = ctx.createLinearGradient(0, 0, width, footer);
+  background.addColorStop(0, '#302138');
+  background.addColorStop(.62, '#53344d');
+  background.addColorStop(1, '#332f48');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, footer);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, width, footer); ctx.clip();
+  for (let radius = 78; radius < 290; radius += 9) {
+    ctx.strokeStyle = '#ffe1cb12'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(557, 394, radius, 0, 2*Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+  function label(text,x,y,font,color,maxWidth=646) {
+    ctx.font = font; ctx.fillStyle = color; ctx.fillText(text,x,y,maxWidth);
+  }
+  label('歌品   /   MUSIC TASTE',48,69,'700 25px sans-serif',paper);
+  ctx.textAlign = 'right';
+  label(p.code,702,69,'bold 28px monospace','#ffc69b');
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffe7d533'; ctx.fillRect(48,96,654,1);
+  label(p.name,48,183,'900 62px sans-serif','#ffcb9f');
+  label(p.slogan,50,230,'25px sans-serif',paper);
+  label(String(a.N),50,366,'bold 75px sans-serif',paper,270);
+  label('首收藏歌曲',53,405,'25px sans-serif','#dec7d1');
+  label(String(a.artists.length),50,505,'bold 66px sans-serif',paper,270);
+  label('位歌手',53,544,'25px sans-serif','#dec7d1');
+  ctx.drawImage(art,366,260,330,330);
+  ctx.fillStyle = '#ffe7d533'; ctx.fillRect(48,590,654,1);
+  ctx.fillStyle = paper; ctx.font = '27px sans-serif';
+  wrapText(ctx,p.flavor,49,638,650,38,2);
+  label('中文 '+Math.round(a.cnPct*100)+'%   /   首位歌手占 '+Math.round(a.top1Share*100)+'%   /   甜苦词 '+a.sweet+' : '+a.bitter,50,710,'21px sans-serif','#e6cbd9');
+
+  // The entire ticket provides the QR quiet zone in one continuous color.
+  ctx.fillStyle = paper; ctx.fillRect(0,footer,width,1000-footer);
+  const qr = qrcode(0,'M');
+  qr.addData('https://musictaste.cc/?id=' + id); qr.make();
+  const modules = qr.getModuleCount();
+  const cell = Math.ceil(185 / modules);
+  const edge = modules * cell;
+  const top = Math.round(footer + (1000-footer-edge)/2);
+  ctx.fillStyle = ink;
+  for (let row=0;row<modules;row++) for (let col=0;col<modules;col++) {
+    if (qr.isDark(row,col)) ctx.fillRect(50+col*cell,top+row*cell,cell,cell);
+  }
+  const textX = 50+edge+64;
+  label('musictaste.cc',textX,854,'bold 42px sans-serif',ink,700-textX);
+  label('QQ 音乐歌单  /  '+id,textX,898,'22px sans-serif','#695765',700-textX);
+  label(new Date().toLocaleDateString('zh-CN')+'   ·   仅供娱乐',textX,935,'19px sans-serif','#695765',700-textX);
+}
+
+let shareVersion = 0;
 async function openShare() {
-  if (typeof qrcode === 'undefined') { alert('二维码组件未加载，请刷新重试'); return; }
+  const version = ++shareVersion;
   const save = document.querySelector('.modal-actions button');
+  const a = ANALYSIS, p = PERSONA, id = PID;
+  shareTrigger = document.activeElement;
   save.disabled = true;
   $('shareImage').removeAttribute('src');
   $('shareStatus').textContent = '正在生成图片…';
-  shareTrigger = document.activeElement;
-  document.body.style.overflow='hidden';
+  document.body.style.overflow = 'hidden';
   $('shareModal').style.display = 'flex';
   document.querySelector('.modal-actions button:last-child').focus();
-  const cv = $('shareCanvas'), ctx = cv.getContext('2d');
-  const W = 750, H = 1000, a = ANALYSIS, p = PERSONA;
-  // 背景
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#2b1650'); g.addColorStop(.55, '#4a1d6e'); g.addColorStop(1, '#1d2c66');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const rg = ctx.createRadialGradient(W * .9, 20, 0, W * .9, 20, 520);
-  rg.addColorStop(0, 'rgba(255,77,141,.32)'); rg.addColorStop(1, 'rgba(255,77,141,0)');
-  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-  const rg2 = ctx.createRadialGradient(0, H, 0, 0, H, 480);
-  rg2.addColorStop(0, 'rgba(77,150,255,.26)'); rg2.addColorStop(1, 'rgba(77,150,255,0)');
-  ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
-  // 品牌头
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffd93d'; ctx.font = '700 30px sans-serif';
-  ctx.fillText('♪  歌品 MUSIC TASTE', 64, 96);
-  ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = '23px sans-serif';
-  ctx.fillText('我的 QQ 音乐人格解析', 64, 140);
-  // 人格名
-  const tg = ctx.createLinearGradient(64, 0, 660, 0);
-  tg.addColorStop(0, '#ffd93d'); tg.addColorStop(.6, '#ff8e53'); tg.addColorStop(1, '#ff4d8d');
-  ctx.fillStyle = tg; ctx.font = '900 68px sans-serif';
-  ctx.fillText(p.name, 64, 250);
-  ctx.fillStyle = '#d9d2f7'; ctx.font = '27px sans-serif';
-  ctx.fillText(p.code + ' · ' + p.slogan, 64, 302, 622);
-  // 分隔线
-  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(64, 340); ctx.lineTo(W - 64, 340); ctx.stroke();
-  // 解析语
-  ctx.fillStyle = '#f0eefc'; ctx.font = '28px sans-serif';
-  const line = `歌单 ${a.N} 首、${a.artists.length} 位歌手，中文占 ${(a.cnPct * 100).toFixed(0)}%；${p.flavor}`;
-  const afterY = wrapText(ctx, line, 64, 405, 622, 46, 5);
-  // 数据条
-  ctx.fillStyle = '#ffd93d'; ctx.font = '600 24px sans-serif';
-  ctx.fillText(`${a.N} 首歌  ·  ${a.artists.length} 位歌手  ·  Top1 ${(a.top1Share * 100).toFixed(0)}%  ·  甜苦 ${a.sweet}:${a.bitter}`, 64, afterY + 46);
-  // 二维码 + 网址
-  const shareUrl = 'https://musictaste.cc/?id=' + PID;
-  const qr = await makeQR(shareUrl, 260);
-  if (qr) ctx.drawImage(qr, 48, H - 365, 260, 260);
-  ctx.fillStyle = '#cfc8ef'; ctx.font = '22px sans-serif';
-  ctx.fillText('扫码测你的歌品', 48, H - 76);
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 38px sans-serif';
-  ctx.fillText('musictaste.cc', 316, H - 262);
-  ctx.fillStyle = '#a8a3c9'; ctx.font = '23px sans-serif';
-  wrapText(ctx, '复制歌单分享链接到此网站，一键生成你的音乐人格卡', 316, H - 216, 380, 34, 3);
-  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '20px sans-serif';
-  ctx.fillText(`歌单 #${PID} · ${new Date().toISOString().slice(0, 10)} · 仅供娱乐`, 316, H - 100, 390);
   try {
-    $('shareImage').src = cv.toDataURL('image/png');
+    const art = new Image();
+    art.src = characterPath(p.code);
+    await art.decode();
+    if (version !== shareVersion) return;
+    const canvas = $('shareCanvas');
+    drawShareCard(canvas.getContext('2d'),a,p,id,art);
+    $('shareImage').src = canvas.toDataURL('image/png');
+    $('shareImage').dataset.code = p.code;
+    save.disabled = false;
+    $('shareStatus').textContent = '手机可长按图片保存';
   } catch {
-    $('shareStatus').textContent = '图片生成失败，请关闭后重试';
-    return;
+    if (version === shareVersion) $('shareStatus').textContent = '图片生成失败，请关闭后重试';
   }
-  save.disabled = false;
-  $('shareStatus').textContent = '手机可长按图片保存 · 扫码直达解析页';
-  $('shareImage').dataset.code = p.code;
 }
+
 let shareTrigger;
 function closeShare() {
+  ++shareVersion;
   $('shareModal').style.display = 'none';
   document.body.style.overflow = '';
   $('shareImage').removeAttribute('src');
@@ -574,8 +611,10 @@ function renderAll(dateStr) {
   $('pCode').textContent = `${p.code} · 歌品人格`;
   $('pName').textContent = p.name;
   $('pSlogan').textContent = p.slogan;
+  const path = characterPath(p.code);
+  if ($('personaArt').getAttribute('src') !== path) $('personaArt').src = path;
   $('pTraits').innerHTML = p.traits.map(t => `<span class="trait">${t}</span>`).join('');
-  $('pEvidence').textContent = `📊 证据：${OUT[0].match(/歌单共收录.*?。/)?.[0] || ''}${p.flavor}`;
+  $('pEvidence').textContent = `${OUT[0].match(/歌单共收录.*?。/)?.[0] || ''}${p.flavor}`;
   $('outbox').textContent = OUT[[...document.querySelectorAll('.tab')].indexOf(document.querySelector('.tab.on'))];
   ['secPersona', 'secOut', 'secStats', 'secCharts', 'secExport'].forEach(x => $(x).style.display = 'block');
   renderStats(a);
@@ -603,6 +642,7 @@ function updateYears() {
 async function start() {
   if (loading) return;
   $('err').style.display = 'none';
+  syncVinyl();
   const id = extractId($('input').value);
   if (!id) { showErr('没识别出歌单 ID，请检查链接是否为 QQ 音乐歌单分享链接（链接里应包含 id=数字）'); return; }
   loading = true;
@@ -624,12 +664,17 @@ async function start() {
     updateYears();
     setProgress(100, '人格卡已生成，发行年代正在后台核对');
     progressTimer = setTimeout(() => $('progress').style.display = 'none', 1200);
-    $('secPersona').scrollIntoView({ behavior: 'smooth' });
+    $('secPersona').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) {
     $('progress').style.display = 'none';
     showErr('解析失败：' + e.message + '。请确认歌单已公开，再点「开始解析」重试。');
   } finally { loading = false; document.querySelector('.inputbar button').disabled = false; }
 }
+function syncVinyl() {
+  document.querySelector('.hero').classList.toggle('playing', Boolean($('input').value.trim()));
+}
+$('input').addEventListener('input', syncVinyl);
+window.addEventListener('pageshow', syncVinyl);
 // 回车触发
 $('input').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
 // 支持 ?id= 或 #id= 直达
