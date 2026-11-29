@@ -63,13 +63,18 @@ const fs = require('fs'),
       if (fn === 'exportJson') assert.equal(JSON.parse(text)[1].year, 2010);
       if (fn === 'downloadMd') assert(text.includes('已识别 2/3'));
     }
+    await p.locator('.mix-legend button').last().click();
+    assert.equal(await p.locator('.mix-legend button:last-child').getAttribute('aria-pressed'), 'true');
     await p.locator('#poster .foot button').first().click();
+    assert(await p.locator('dialog:modal').isVisible());
+    assert.equal(await p.evaluate(() => getComputedStyle(document.body).position), 'fixed');
     await p.waitForFunction(() => !document.querySelector('.modal-actions button').disabled);
     const poster = p.waitForEvent('download');
     await p.locator('.modal-actions button').first().click();
     assert((await poster).suggestedFilename().endsWith('.png'));
     await p.keyboard.press('Escape');
     assert(!(await p.locator('#shareModal').isVisible()));
+    assert(!(await p.evaluate(() => document.documentElement.classList.contains('share-open'))));
     const codes = await p.evaluate(() => Object.keys(TYPES).sort());
     await p.goto(base + '/llm/');
     assert.deepEqual((await p.locator('.types code').allTextContents()).sort(), codes);

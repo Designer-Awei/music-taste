@@ -27,12 +27,15 @@ footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;m
 a{color:var(--ac3)}
 nav a,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:640px){.wrap{padding:0 16px}.inputbar,.actions{flex-direction:column}.inputbar input{min-width:0;font-size:16px}nav{padding:10px;gap:5px}nav a{padding:6px 10px}.btn{width:100%;margin-inline:0}pre,td{overflow-wrap:anywhere}h1{font-size:30px}}
+nav a{white-space:nowrap;flex:none}
+.inputbar{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.inputbar input{min-width:0;width:100%}#list{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:640px){.inputbar{grid-template-columns:minmax(0,1fr)}.inputbar .btn,.actions>*{min-width:0;max-width:100%}.inputbar input{font-size:16px}}
 </style>
 </head>
 <body>
 <nav>
-  <a href="../">← 返回主页</a>
-  <a href="../skill/">Agent 接入 /skill</a>
+  <a href="../">返回首页</a>
+  <a href="../skill/">AI 记忆</a>
   <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a>
 </nav>
 <div class="wrap">

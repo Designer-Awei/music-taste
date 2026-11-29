@@ -66,8 +66,10 @@ nav a:hover{border-color:var(--ac1);color:var(--tx)}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 .ptext{font-size:13px;color:var(--tx2);margin-top:8px;text-align:center}
 footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;border-top:1px solid rgba(255,255,255,.07);margin-top:60px}
-#shareModal{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center}
-.modal-mask{position:absolute;inset:0;background:rgba(5,4,15,.82);backdrop-filter:blur(6px)}
+#shareModal{position:fixed;inset:0;margin:auto;padding:0;border:0;color:inherit;background:transparent;width:fit-content;height:fit-content;max-width:100%;max-height:100dvh;overflow:visible}
+#shareModal::backdrop{background:rgba(10,7,17,.84)}
+html.share-open{overflow:hidden;overscroll-behavior:none}
+html.share-open body{position:fixed;inset-inline:0;top:var(--share-offset);width:100%;overflow:hidden}
 .modal-title{font-size:19px;font-weight:800;margin-bottom:12px;text-align:center}
 #shareCanvas{width:100%;border-radius:14px;display:block}
 .modal-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
@@ -103,7 +105,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;
 .poster>:where(:not(#personaArt)){grid-column:1}.poster .foot{grid-column:1/-1}
 .ptype-name{line-height:1.2;color:#ffca98;margin:10px 0;background:none}.ptype-code{color:#f0c2ae}.ptype-slogan{margin-bottom:16px}
 .evidence{display:flex;gap:10px;background:#1b152961;border:1px solid #ffe5d81c;border-radius:12px}.evidence .icon{margin-top:4px;color:#ffc48f}.evidence strong{color:#f6d5c1}.evidence p{margin-top:4px}
-.modal-box{scrollbar-width:thin;scrollbar-color:#675772 #21192c;background:#21192c}.modal-title{color:#ffe9d6}.modal-mask{background:#0b0812d9}
+.modal-box{scrollbar-width:thin;scrollbar-color:#675772 #21192c;background:#21192c}.modal-title{color:#ffe9d6}
 #copyStatus:not(:empty){position:fixed;z-index:101;bottom:28px;left:50%;transform:translateX(-50%);background:#f6e8d8;color:#251c31;padding:10px 24px;border-radius:99px;box-shadow:0 10px 30px #0005}
 @media(prefers-reduced-motion:no-preference){.chart-row i{transform-origin:left;animation:grow-bar .4s ease-out both}.modal-box{animation:arrive .18s ease-out both}}
 @keyframes grow-bar{from{transform:scaleX(0)}}
@@ -111,10 +113,24 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;
 @media(max-width:800px){.vinyl{height:85%;top:-6%;right:-17%}}
 @media(max-width:640px){.hero{padding-top:40px}.vinyl{width:235px;height:auto;right:-100px;top:-45px}.hero .slogan{font-size:15px}.poster{grid-template-columns:minmax(0,1fr) 102px;gap:0 6px}.poster #personaArt{grid-row:1/4}.poster .traits,.poster .evidence,.poster .foot{grid-column:1/-1}.ptype-name{font-size:clamp(25px,7vw,35px)}.ptype-code{letter-spacing:2px}.ptype-slogan{font-size:14px}.modal-actions{flex-wrap:nowrap}}
 @media(prefers-reduced-motion:reduce){.vinyl,body:before,#personaArt{animation:none!important}}
+nav a{white-space:nowrap;flex:none}
+.wordmark{display:inline-block;font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-size:clamp(24px,3vw,34px);font-weight:900;font-style:italic;letter-spacing:-.09em;color:#ffd8ab;text-shadow:1px 2px 0 #80485b}
+.modal-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#stats{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px}
+#stats .stat{position:relative;display:flex;align-items:flex-start;flex-direction:column;overflow:hidden;padding:18px;border-radius:14px;background:linear-gradient(135deg,#382b40,#231c30);--accent:#ffc795}
+#stats .stat:nth-child(even){--accent:#baafff;background:linear-gradient(130deg,#35314b,#221f31)}
+#stats .stat .lab{order:-1;color:#e5dbe6}#stats .stat .num{font-size:clamp(24px,3vw,35px);line-height:1.5;color:var(--accent);background:none;font-variant-numeric:tabular-nums}
+.stat-meter{height:8px;width:100%;margin:6px 0;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--share),#ffffff1c var(--share));mask:repeating-linear-gradient(90deg,black 0 4px,transparent 4px 6px)}
+.stat small{font-size:11px;color:#c7bbcd}
+#chartLang{justify-items:center;gap:14px;padding-top:10px}.mix-wheel{width:154px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 10px 24px #110d1b55}
+.mix-center{width:73%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-radial-gradient(circle,#282135 0 3px,#2e273a 4px 5px);color:#f7e3cf}.mix-center strong{font-size:24px;line-height:1.15}.mix-center span{font-size:13px}
+.mix-legend{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:5px}.mix-legend button{min-width:0;display:flex;gap:6px;align-items:center;min-height:44px;padding:7px 9px;border-radius:9px;background:#201b2c;border:1px solid #ffffff16;color:#eee7f2;font:inherit;font-size:14px;cursor:pointer}.mix-legend button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--swatch);flex:none}.mix-legend strong{margin-left:auto}.mix-legend [aria-pressed=true]{border-color:var(--swatch)}
+@media(max-width:640px){#shareModal{width:100%;height:100%;max-width:none}.modal-box{width:100%;height:100%;max-height:100dvh;padding-bottom:max(24px,env(safe-area-inset-bottom))}nav{gap:4px;padding-inline:8px}nav a{font-size:12px;padding-inline:8px}#stats{grid-template-columns:repeat(2,minmax(0,1fr))}#stats .stat:first-child{grid-column:1/-1}#stats .stat{padding:12px 15px}}
+#chartYear{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(44px,100%),1fr));gap:8px 4px;align-items:end;align-content:center}#chartYear>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}#chartYear i{width:min(76%,40px);min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(0deg,#876ea5,#ffc68f)}#chartYear b{font-size:14px;color:#f8d7ab}#chartYear span{font-size:12px;white-space:nowrap;color:#d4cadc}
 </style>
 </head>
 <body>
-<nav><strong><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#disc"></use></svg> 歌品</strong>
+<nav><strong><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#disc"></use></svg><span class="wordmark">歌品</span></strong>
   <a href="skill/">AI 记忆</a>
   <a href="download/">歌单导出</a>
   <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a>
@@ -201,10 +217,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;
     </div>
   </section>
 </div>
-<div id="shareModal" role="dialog" aria-modal="true" aria-label="分享卡预览" style="display:none">
-  <div class="modal-mask" onclick="closeShare()"></div>
+<dialog id="shareModal" aria-labelledby="shareHeading">
   <div class="modal-box">
-    <div class="modal-title">你的歌品分享卡</div>
+    <div class="modal-title" id="shareHeading">你的歌品分享卡</div>
     <canvas hidden id="shareCanvas" style="display:none" width="750" height="1000"></canvas><img id="shareImage" alt="我的音乐人格分享海报">
     <div class="modal-actions">
       <button class="btn small" onclick="downloadShare()"><svg class="icon" aria-hidden="true"><use href="vendor/feather.svg#download"></use></svg> 下载分享图</button>
@@ -212,7 +227,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;
     </div>
     <div class="hint" id="shareStatus" style="text-align:center">手机可长按图片保存</div>
   </div>
-</div>
+</dialog>
 <div id="copyStatus" role="status"></div>
 <footer>
   歌品 · 由 <a href="https://github.com/Designer-Awei/music-taste" target="_blank">music-taste</a> 生成 · 数据来自 QQ 音乐公开歌单与 QQ 音乐曲目详情，仅供娱乐参考<br>
@@ -389,6 +404,16 @@ function renderStats(a) {
     ['甜蜜 : 伤感', a.sweet + ' : ' + a.bitter]
   ];
   $('stats').innerHTML = items.map(x => `<div class="card stat"><div class="num">${x[1]}</div><div class="lab">${x[0]}</div></div>`).join('');
+  // Segment widths are shares of actual songs, artists or matched mood words.
+  const shares = [a.top5Share, a.uniqueRatio, a.top1Share, a.cnPct, a.sweet / (a.sweet + a.bitter || 1)];
+  const notes = ['前五歌手占比', '歌手数 / 曲目数', '首位歌手占比', '中文曲目占比', '甜蜜词占比'];
+  [...$('stats').children].forEach((card, i) => {
+    const meter = document.createElement('div'), note = document.createElement('small');
+    meter.className = 'stat-meter';
+    meter.style.setProperty('--share', (shares[i]*100) + '%');
+    note.textContent = notes[i] + ' ' + Math.round(shares[i]*100) + '%';
+    card.append(meter, note);
+  });
 }
 function bars(id, entries) {
   const container = $(id);
@@ -405,11 +430,23 @@ function bars(id, entries) {
     container.append(row);
   }
 }
+let selectedLanguage;
 function renderCharts(a) {
   bars('chartArtist',a.artists.slice(0,10));
-  bars('chartYear',Object.entries(a.decadeCount).sort().map(([key,n]) => [decLabel(key),n]));
+  const decades = Object.entries(a.decadeCount).sort();
+  const peak = Math.max(1,...decades.map(([,n]) => n));
+  const timeline = $('chartYear');
+  timeline.replaceChildren();
+  for (const [key,n] of decades) {
+    const column = document.createElement('div');
+    const label = document.createElement('span'), count = document.createElement('b'), bar = document.createElement('i');
+    label.textContent = decLabel(key); count.textContent = n;
+    bar.style.height = (n/peak*100) + 'px';
+    column.append(count,bar,label);
+    timeline.append(column);
+  }
   const langs = Object.entries(a.langCount).filter(([,n]) => n);
-  bars('chartLang',langs);
+
   const colors = ['#ff4d8d','#7b61ff','#66aaff','#ffd93d','#57d8a4'];
   let end = 0;
   const stops = langs.map(([,n],i) => {
@@ -417,10 +454,39 @@ function renderCharts(a) {
     end += n / a.N * 100;
     return colors[i] + ' ' + start + '% ' + end + '%';
   });
-  const donut = document.createElement('div');
-  donut.className = 'donut';
-  donut.style.background = 'conic-gradient(' + stops.join(',') + ')';
-  $('chartLang').prepend(donut);
+  const mix = $('chartLang');
+  const wheel = document.createElement('div');
+  wheel.className = 'mix-wheel';
+  wheel.style.backgroundImage = 'conic-gradient(' + stops.join(',') + ')';
+  const center = document.createElement('div');
+  center.className = 'mix-center';
+  const name = document.createElement('span'), percent = document.createElement('strong');
+  center.append(name, percent);
+  wheel.append(center);
+  const legend = document.createElement('div');
+  legend.className = 'mix-legend';
+  const dominant = langs.reduce((best, item) => item[1] > best[1] ? item : best);
+  const active = langs.some(([lang]) => lang === selectedLanguage) ? selectedLanguage : dominant[0];
+  function selectLanguage(lang, n) {
+    name.textContent = lang;
+    percent.textContent = (n / a.N * 100).toFixed(1) + '%';
+    for (const button of legend.children) button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+  }
+  langs.forEach(([lang,n], i) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.dataset.lang = lang;
+    button.style.setProperty('--swatch', colors[i]);
+    const label = document.createElement('span'), value = document.createElement('strong');
+    label.textContent = lang; value.textContent = n + ' 首';
+    button.append(label,value);
+    button.addEventListener('click', () => {
+      selectedLanguage = lang;
+      selectLanguage(lang,n);
+    });
+    legend.append(button);
+  });
+  mix.replaceChildren(wheel,legend);
+  selectLanguage(active,a.langCount[active]);
   const values = [a.uniqueRatio*1.3,a.top5Share*2,a.cnPct,a.avgYear ? (2018-a.avgYear)/10 : .5,a.sweet/Math.max(1,a.sweet+a.bitter)].map(v=>Math.max(0,Math.min(1,v)));
   const labels = ['广度','忠诚','华语','怀旧','甜系'];
   const cv = document.createElement('canvas');
@@ -554,6 +620,7 @@ function drawShareCard(ctx, a, p, id, art) {
 
 let shareVersion = 0;
 async function openShare() {
+  if ($('shareModal').open) return;
   const version = ++shareVersion;
   const save = document.querySelector('.modal-actions button');
   const a = ANALYSIS, p = PERSONA, id = PID;
@@ -561,9 +628,12 @@ async function openShare() {
   save.disabled = true;
   $('shareImage').removeAttribute('src');
   $('shareStatus').textContent = '正在生成图片…';
-  document.body.style.overflow = 'hidden';
-  $('shareModal').style.display = 'flex';
-  document.querySelector('.modal-actions button:last-child').focus();
+  shareScroll = window.scrollY;
+  document.documentElement.style.setProperty('--share-offset', -shareScroll + 'px');
+  document.documentElement.classList.add('share-open');
+  $('shareModal').showModal();
+  document.querySelector('.modal-box').scrollTop = 0;
+  document.querySelector('.modal-actions button:last-child').focus({preventScroll:true});
   try {
     const art = new Image();
     art.src = characterPath(p.code);
@@ -580,21 +650,24 @@ async function openShare() {
   }
 }
 
-let shareTrigger;
+let shareTrigger, shareScroll = 0;
 function closeShare() {
+  const dialog = $('shareModal');
+  if (!dialog.open) return;
   ++shareVersion;
-  $('shareModal').style.display = 'none';
-  document.body.style.overflow = '';
+  dialog.close();
+  document.documentElement.classList.remove('share-open');
+  document.documentElement.style.removeProperty('--share-offset');
+  window.scrollTo(0, shareScroll);
   $('shareImage').removeAttribute('src');
-  shareTrigger?.focus();
+  shareTrigger?.focus({preventScroll:true});
 }
-document.addEventListener('keydown', e => {
-  if ($('shareModal').style.display !== 'flex') return;
-  if (e.key === 'Escape') closeShare();
-  if (e.key === 'Tab') {
-    const buttons = [...document.querySelectorAll('.modal-actions button')];
-    e.preventDefault(); buttons[buttons[0].disabled || document.activeElement === buttons[0] ? 1 : 0].focus();
-  }
+$('shareModal').addEventListener('cancel', event => {
+  event.preventDefault();
+  closeShare();
+});
+$('shareModal').addEventListener('click', event => {
+  if (event.target === $('shareModal')) closeShare();
 });
 function downloadShare() {
   const image = $('shareImage');
@@ -645,6 +718,7 @@ async function start() {
   syncVinyl();
   const id = extractId($('input').value);
   if (!id) { showErr('没识别出歌单 ID，请检查链接是否为 QQ 音乐歌单分享链接（链接里应包含 id=数字）'); return; }
+  selectedLanguage = null;
   loading = true;
   clearTimeout(progressTimer);
   ++version;
