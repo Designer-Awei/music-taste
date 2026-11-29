@@ -264,8 +264,9 @@ async function enrichYears(songs) {
       await sleep(1150);
     }
     done++;
+    if (done % 20 === 0) localStorage.setItem('mt_year_cache', JSON.stringify(cache));
     setProgress(30 + Math.round(done / Math.max(todo.length, 1) * 45),
-      `正在识别歌曲年代 ${done}/${todo.length}（已命中 ${hit}）…`);
+      `正在识别歌曲年代（去重后 ${todo.length} 首待查）${done}/${todo.length}，已命中 ${hit}…`);
   }
   // 把缓存里的年份同步给重复曲目
   for (const s of songs) {
