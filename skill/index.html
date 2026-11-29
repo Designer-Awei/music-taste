@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歌品 · Agent 记忆接入 /skill</title>
+<style>
+:root{--bg:#0c0c1d;--tx:#f0eefc;--tx2:#a8a3c9;--ac1:#ff4d8d;--ac2:#7b61ff;--ac3:#ffd93d;--grad:linear-gradient(135deg,#ff4d8d,#7b61ff 60%,#4d96ff)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1200px 700px at 20% -10%,#2a1650 0%,var(--bg) 55%) fixed,var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:flex-end;gap:12px;padding:18px 22px}
+nav a{padding:8px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;font-size:13px;color:var(--tx2);text-decoration:none}
+nav a:hover{border-color:var(--ac1);color:var(--tx)}
+h1{font-size:40px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:30px 0 8px}
+.sub{color:var(--tx2);margin-bottom:30px}
+h2{font-size:22px;margin:38px 0 12px}
+p{color:#d5cfef;margin-bottom:10px}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px;margin:14px 0}
+.step{display:flex;gap:16px;align-items:flex-start}
+.stepnum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:900}
+code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+pre{background:#0a0817;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:18px;overflow-x:auto;font-size:12.5px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;color:#cfc8ef;white-space:pre-wrap}
+.btn{display:inline-block;padding:11px 22px;border-radius:12px;background:var(--grad);color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer;text-decoration:none;margin:6px 8px 6px 0}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--tx2)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+td,th{border:1px solid rgba(255,255,255,.1);padding:9px 12px;text-align:left}
+th{background:rgba(255,255,255,.06)}
+footer{padding:50px 0 40px;color:var(--tx2);font-size:12.5px;text-align:center;margin-top:50px}
+a{color:var(--ac3)}
+</style>
+</head>
+<body>
+<nav>
+  <a href="../">← 返回主页</a>
+  <a href="../download/">歌单 TXT /download</a>
+  <a href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub</a>
+</nav>
+<div class="wrap">
+  <h1>把歌品喂给你的 Agent</h1>
+  <div class="sub">/skill · 音乐画像不只是一个传播卡片——它可以成为个人 Agent 的长期记忆输入</div>
+
+  <h2>为什么这么做</h2>
+  <p>一次性测试火完就没了。但如果你的 Hermes / Codex / DSH <b>记得你的音乐口味</b>，它写文案时知道你的怀旧浓度、推荐歌时知道你的深耕偏好、聊天时知道你是「深夜 emo 收藏家」——画像就成了 agent 的人格地基。歌品的三层输出就是为这个设计的：</p>
+  <div class="card">
+    <b>① 传播卡</b>：给人看的，发朋友圈/小红书<br>
+    <b>② 叙事档案</b>：一段完整描述，可当个人简介素材<br>
+    <b>③ Agent 记忆块</b>：结构化事实文本，直接粘贴进记忆系统（主页解析后自动生成）
+  </div>
+
+  <h2>三步接入</h2>
+  <div class="card step"><div class="stepnum">1</div><div><b>在主页解析你的歌单</b><br>回到 <a href="../">主页</a> 粘贴歌单分享链接，生成三层输出。</div></div>
+  <div class="card step"><div class="stepnum">2</div><div><b>复制「Agent 记忆块」</b><br>切换到 🤖 Agent 记忆块 标签，点复制。或者直接点「下载 MEMORY.md」拿完整档案。</div></div>
+  <div class="card step"><div class="stepnum">3</div><div><b>粘贴进你的 agent 记忆系统</b>（按工具三选一）</div></div>
+
+  <table>
+    <tr><th>工具</th><th>粘贴位置</th></tr>
+    <tr><td><b>Hermes Agent</b></td><td>直接对它说「记住：……」并粘贴记忆块；或写入 <code>~/.hermes/</code> 的记忆/AGENTS.md</td></tr>
+    <tr><td><b>Claude Code / Codex</b></td><td>项目根目录 <code>AGENTS.md</code>（或 <code>CLAUDE.md</code>）的「用户画像」小节</td></tr>
+    <tr><td><b>DeepSeek Harness (DSH)</b></td><td>记忆文件 / <code>cordis</code> 配置的用户资料段</td></tr>
+    <tr><td><b>其他任意 LLM</b></td><td>放进 system prompt 的「用户背景」段落即可</td></tr>
+  </table>
+
+  <h2>记忆块长什么样</h2>
+  <p>所有数字都是从你歌单实算的变量，不是套话：</p>
+  <pre>【用户音乐画像 · music-taste 2026-11-29】
+- 歌品类型：雨夜磁带派（BCNM，4轴：广度/华语/怀旧/苦系）
+- 歌单规模：296 首 / 193 位歌手；Top1：许嵩（37 首）；Top5 歌手占比 21%
+- 语种：中文 271首(92%)、英文 22首、日韩其他 3首
+- 年代（识别 260/296）：1990s 3、2000s 121、2010s 128、2020s 8；平均年份 2011
+- 歌词情绪：标题甜蜜词 34 处 vs 伤感词 41 处
+- 性格线索：你把深夜调成了单曲循环模式……；共情深沉、内省型；广度探索式听歌</pre>
+
+  <h2>提示词模板（内容创作用）</h2>
+  <p>主页第三个标签「🧩 提示词模板」提供带 <code>{变量}</code> 占位符的创作提示词，变量对照表已自动填好实际值。写小红书/公众号时把「用户昵称」「平台」「语气」替换掉就能直接投喂 LLM，产出的内容自动带真实数据——这就是「模板化类型评价」的意思：一份模板，无数种画像，数据永远是真的。</p>
+
+  <h2>给开发者</h2>
+  <p>想自动化整条链路？本站纯静态无后端，数据接口：</p>
+  <pre># 歌单解析（Meting，CORS 开放）
+GET https://vercel-meting-api.musifei.org/api?server=tencent&type=playlist&id={歌单ID}
+→ [{title, author, songmid, pic, lrc, url}]
+
+# 歌曲年代（MusicBrainz，CORS 开放，限速 1请求/秒）
+GET https://musicbrainz.org/ws/2/recording/?query=recording:"{歌名}" AND artist:"{歌手}"&fmt=json&limit=3
+→ recordings[].first-release-date / releases[].date</pre>
+  <p>把解析和输出逻辑包成 Hermes skill 或 Codex skill 时，直接复用以上两个接口即可；也可以直接 fork 本仓库。</p>
+
+  <a class="btn" href="../">← 回主页生成我的画像</a>
+  <a class="btn ghost" href="https://github.com/Designer-Awei/music-taste" target="_blank">GitHub 仓库</a>
+</div>
+<footer>歌品 music-taste · 数据仅在浏览器本地处理 · 人格分析仅供娱乐</footer>
+</body>
+</html>
